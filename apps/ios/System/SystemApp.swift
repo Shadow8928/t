@@ -3,8 +3,17 @@ import SwiftData
 
 @main
 struct SystemApp: App {
-    @StateObject private var auth = AuthService()
-    @StateObject private var timerService = TimerService()
+    @StateObject private var auth: AuthService
+    @StateObject private var timerService: TimerService
+    @StateObject private var syncService: SyncService
+    @State private var showSplash = true
+
+    init() {
+        let auth = AuthService()
+        _auth = StateObject(wrappedValue: auth)
+        _timerService = StateObject(wrappedValue: TimerService())
+        _syncService = StateObject(wrappedValue: SyncService(auth: auth))
+    }
 
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
@@ -22,14 +31,13 @@ struct SystemApp: App {
         }
     }()
 
-    @State private var showSplash = true
-
     var body: some Scene {
         WindowGroup {
             ZStack {
                 RootView()
                     .environmentObject(auth)
                     .environmentObject(timerService)
+                    .environmentObject(syncService)
                 if showSplash {
                     SplashView()
                         .transition(.opacity)

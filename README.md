@@ -22,34 +22,52 @@ Personal productivity operating system — offline-first desktop PWA + native iO
 
 ```bash
 cp .env.example .env
+# Optional: paste shared Supabase Project URL + anon key (docs/DEPLOYMENT.md)
 pnpm install
 pnpm --filter @system/domain test
 pnpm dev
 ```
 
-Local Supabase (requires Docker):
+Without Supabase credentials, use **Continue offline (local demo)**.
+
+### Linux install (PWA)
 
 ```bash
-npx supabase start
-npx supabase db reset
-# copy anon key into .env
+pnpm build && pnpm --filter @system/desktop preview
+# Open http://127.0.0.1:4173 — install from Chromium (docs/LINUX_INSTALL.md)
 ```
 
-Without Supabase credentials, the desktop app offers **Continue offline (local demo)**.
+### iOS (macOS)
+
+```bash
+cp apps/ios/Config/Secrets.xcconfig.example apps/ios/Config/Secrets.xcconfig
+# Same URL + anon key as .env
+open apps/ios/System.xcodeproj
+# docs/IOS_BUILD.md — no IPA on Linux
+```
+
+## Shared Supabase
+
+Desktop and iOS must use the **same** Project URL + **anon** key. Never put `service_role` in clients. See `docs/DEPLOYMENT.md`.
+
+```bash
+./scripts/validate-env.sh   # after filling .env
+./scripts/validate-sql.sh
+npx supabase link && ./scripts/supabase-push.sh   # when CLI linked
+```
 
 ## Tests
 
 ```bash
-pnpm test                 # domain + desktop unit
-pnpm --filter @system/desktop test:e2e   # Playwright (starts Vite)
+pnpm test
+pnpm --filter @system/desktop test:e2e
+pnpm build && ./scripts/verify-pwa.sh
 ```
-
-iOS XCTest: open `apps/ios/System.xcodeproj` on macOS and run **SystemTests**.
 
 ## Branding
 
 Official logo: `assets/branding/original-logo/system-logo.png` (preserved unchanged).  
-Packaging sizes (PWA / favicon / iOS AppIcon) are resized derivatives only — regenerate with `python3 scripts/generate-brand-icons.py`.
+Regenerate packaging sizes: `python3 scripts/generate-brand-icons.py`.
 
 ## Security
 

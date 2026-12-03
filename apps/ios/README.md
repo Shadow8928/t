@@ -1,14 +1,16 @@
 # System — iOS
 
-Native SwiftUI + SwiftData client. **Binary builds require macOS and Xcode** — this Linux environment provides sources and XCTest targets only.
+Native SwiftUI + SwiftData client. **Binary builds require macOS and Xcode** — this Linux environment provides sources and XCTest targets only. See **`docs/IOS_BUILD.md`** for signing, simulator, and device steps.
 
 ## Open in Xcode (macOS)
 
 ```bash
-open apps/ios/System.xcodeproj
+cp Config/Secrets.xcconfig.example Config/Secrets.xcconfig
+# Paste the SAME Supabase Project URL + anon key as desktop .env
+open System.xcodeproj
 ```
 
-1. Select the **System** scheme.
+1. Select the **System** scheme (bundle id placeholder: `app.system.ios`).
 2. Signing & Capabilities → choose your Team.
 3. Run on Simulator or device.
 4. Run **SystemTests** for unit tests.
@@ -16,12 +18,14 @@ open apps/ios/System.xcodeproj
 ## Structure
 
 ```
-System/                 App sources
+System/                 App sources + Assets.xcassets (official logo)
 SystemTests/            XCTest
+Config/                 Debug/Release.xcconfig + Secrets.xcconfig.example
 System.xcodeproj/       Xcode project
 ```
 
-## Auth
+## Auth & sync
 
-Supabase email/password; session tokens stored in Keychain via `KeychainStore`.
-Notifications use `UserNotifications` after the user enables them in Settings.
+Supabase email/password; session tokens in Keychain (`KeychainStore`).
+`SyncService` registers the device and syncs tasks against the shared project.
+Notifications use `UserNotifications` only after Settings enable.

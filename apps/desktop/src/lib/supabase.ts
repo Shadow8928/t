@@ -1,10 +1,19 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { getSupabasePublicConfig } from "./config";
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const anon = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+const { url, anonKey, configured } = getSupabasePublicConfig();
 
-export const supabaseConfigured = Boolean(url && anon && !anon.includes("your-anon"));
+export const supabaseConfigured = configured;
 
 export const supabase: SupabaseClient | null = supabaseConfigured
-  ? createClient(url!, anon!)
+  ? createClient(url!, anonKey!, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+      },
+      realtime: {
+        params: { eventsPerSecond: 4 },
+      },
+    })
   : null;

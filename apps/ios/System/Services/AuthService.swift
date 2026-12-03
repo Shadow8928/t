@@ -23,8 +23,19 @@ final class AuthService: ObservableObject {
         }
     }
 
-    var supabaseURL: String? { Bundle.main.object(forInfoDictionaryKey: "SUPABASE_URL") as? String }
-    var supabaseAnonKey: String? { Bundle.main.object(forInfoDictionaryKey: "SUPABASE_ANON_KEY") as? String }
+    var supabaseURL: String? {
+        guard let raw = Bundle.main.object(forInfoDictionaryKey: "SUPABASE_URL") as? String else { return nil }
+        let url = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if url.isEmpty || url.contains("$(") || url.contains("YOUR_PROJECT") { return nil }
+        return url
+    }
+
+    var supabaseAnonKey: String? {
+        guard let raw = Bundle.main.object(forInfoDictionaryKey: "SUPABASE_ANON_KEY") as? String else { return nil }
+        let key = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if key.isEmpty || key.contains("$(") || key.contains("your-anon") { return nil }
+        return key
+    }
 
     func enterLocalDemo() {
         localDemo = true

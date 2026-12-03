@@ -15,16 +15,26 @@ pnpm --filter @system/domain test
 pnpm dev
 ```
 
+## Linux PWA
+
+See `docs/LINUX_INSTALL.md` for installable Chromium PWA steps and production preview.
+
 ## iOS (macOS)
 
+See `docs/IOS_BUILD.md`.
+
 ```bash
+cp apps/ios/Config/Secrets.xcconfig.example apps/ios/Config/Secrets.xcconfig
 open apps/ios/System.xcodeproj
-# Select a simulator or device
-# Signing: set Team in Signing & Capabilities
+# Signing: set Team; bundle id app.system.ios
 # Run SystemTests target for XCTest
 ```
 
 Linux agents implement Swift sources only; binary build is documented, not executed here.
+
+## Shared Supabase
+
+See `docs/DEPLOYMENT.md`. Desktop and iOS must use the same Project URL + anon key.
 
 ## Repo rename
 

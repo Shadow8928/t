@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useAuth, supabaseConfigured } from "../lib/auth";
 import { db } from "../lib/db";
 import { disableNotifications, enableNotifications, notificationsEnabled } from "../lib/notifications";
-import { flushPendingOps } from "../lib/sync";
+import { fullSync } from "../lib/sync";
+import { getSupabasePublicConfig } from "../lib/config";
 
 export function SettingsPage() {
   const { user, localMode, signOut, deleteAccount, resetPassword } = useAuth();
@@ -112,18 +113,32 @@ export function SettingsPage() {
       </section>
 
       <section className="mt-8 space-y-2 text-sm">
+        <h2 className="text-sm font-medium uppercase tracking-wider text-text-secondary">
+          Backend
+        </h2>
+        <p>
+          Supabase:{" "}
+          {supabaseConfigured
+            ? getSupabasePublicConfig().url
+            : "not configured — paste VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY into .env (same project as iOS)"}
+        </p>
+      </section>
+
+      <section className="mt-8 space-y-2 text-sm">
         <h2 className="text-sm font-medium uppercase tracking-wider text-text-secondary">Sync</h2>
         <p>{pending} pending operations in the offline queue.</p>
         <button
           type="button"
           className="rounded-md bg-accent px-3 py-2 font-medium text-background"
           onClick={async () => {
-            const res = await flushPendingOps();
+            const res = await fullSync();
             setPending(await db.pendingOps.count());
-            setMessage(`Flushed ${res.flushed}; conflicts ${res.conflicts}.`);
+            setMessage(
+              `Flushed ${res.flushed}; conflicts ${res.conflicts}; pulled ${res.pulled}.`,
+            );
           }}
         >
-          Flush queue
+          Sync now
         </button>
       </section>
 

@@ -2,6 +2,8 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var auth: AuthService
+    @EnvironmentObject private var syncService: SyncService
+    @Environment(\.modelContext) private var modelContext
     @State private var notificationsOn = false
     @State private var status = ""
 
@@ -11,6 +13,19 @@ struct SettingsView: View {
                 Section("Account") {
                     Text(auth.localDemo ? "Local demo" : (auth.email ?? "Signed in"))
                     Button("Sign out", role: .destructive) { auth.signOut() }
+                }
+                Section("Cloud sync") {
+                    Text(syncService.isConfigured ? "Supabase configured" : "Offline / not configured — add Secrets.xcconfig")
+                        .font(.footnote)
+                    Button("Sync now") {
+                        Task { await syncService.fullSync(context: modelContext) }
+                    }
+                    if let when = syncService.lastSyncedAt {
+                        Text("Last sync \(when.formatted())").font(.caption2)
+                    }
+                    if let err = syncService.lastError {
+                        Text(err).foregroundStyle(SystemTheme.danger).font(.footnote)
+                    }
                 }
                 Section("Notifications") {
                     Toggle("Enable notifications", isOn: $notificationsOn)
