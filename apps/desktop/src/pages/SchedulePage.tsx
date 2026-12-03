@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { generateOccurrences, type RecurrenceRule } from "@system/domain";
+import { PageHeader } from "../components/PageHeader";
 import { db } from "../lib/db";
 
 export function SchedulePage() {
@@ -44,24 +45,24 @@ export function SchedulePage() {
   }, {});
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <h1 className="font-display text-3xl font-semibold">Schedule</h1>
-      <p className="mt-1 text-text-secondary">
-        Fixed-time blocks stay fixed. Flexible tasks are never auto-forced into slots.
-      </p>
+    <div className="mx-auto max-w-2xl">
+      <PageHeader
+        title="Schedule"
+        description="Fixed-time blocks stay fixed. Flexible tasks are never auto-forced into slots."
+      />
 
-      <div className="mt-8 space-y-6">
+      <div className="space-y-8">
         {Object.keys(byDate).length === 0 && (
           <p className="text-text-secondary">No scheduled items in the next two weeks.</p>
         )}
         {Object.entries(byDate).map(([date, items]) => (
           <section key={date}>
             <h2 className="text-sm font-medium text-accent">{date}</h2>
-            <ul className="mt-2 space-y-1">
+            <ul className="mt-2">
               {items.map((item, i) => (
-                <li key={`${item.title}-${i}`} className="flex justify-between border-b border-border py-2 text-sm">
+                <li key={`${item.title}-${i}`} className="list-row text-sm">
                   <span>{item.title}</span>
-                  <span className="text-text-secondary">
+                  <span className="text-text-tertiary">
                     {item.fixedTime
                       ? item.scheduledAt?.slice(11, 16) ?? "fixed"
                       : "flexible"}

@@ -1,14 +1,18 @@
 export const colors = {
-  background: "#101312",
-  surface: "#181e1b",
-  surfaceElevated: "#202824",
-  textPrimary: "#f0f3f0",
-  textSecondary: "#9ba79f",
+  background: "#0e1210",
+  surface: "#161c19",
+  surfaceElevated: "#1e2622",
+  textPrimary: "#eef2ef",
+  textSecondary: "#8f9c94",
+  textTertiary: "#6b7871",
   accent: "#8dbb9a",
   accentStrong: "#6ca77d",
-  border: "#2b342e",
+  accentMuted: "rgba(141, 187, 154, 0.14)",
+  border: "#2a332e",
+  borderSubtle: "#222a26",
   danger: "#d97979",
   warning: "#d9b875",
+  logoChip: "#f0f3f0",
 } as const;
 
 export const brand = {

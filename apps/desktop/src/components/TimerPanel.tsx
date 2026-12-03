@@ -31,20 +31,25 @@ export function TimerPanel() {
   }, [timer, now]);
 
   const remaining = timer ? liveRemaining(timer, new Date(now)) : 0;
+  const idle = !timer || timer.state === "completed" || timer.state === "cancelled";
 
   return (
-    <aside className="flex w-[300px] shrink-0 flex-col border-l border-border bg-surface/90 p-5 backdrop-blur">
-      <h2 className="text-sm font-medium uppercase tracking-wider text-text-secondary">Timer</h2>
+    <aside
+      className="flex shrink-0 flex-col border-l border-border-subtle bg-surface/80 px-5 py-7 backdrop-blur-md"
+      style={{ width: "var(--timer-panel-width)" }}
+    >
+      <h2 className="section-label">Timer</h2>
+
       <div
         className={[
-          "mt-6 rounded-md bg-surface-elevated px-4 py-8 text-center",
-          timer?.state === "running" ? "animate-timer-live" : "",
+          "mt-8 rounded-lg px-3 py-10 text-center",
+          timer?.state === "running" ? "bg-accent-muted animate-timer-live" : "bg-transparent",
         ].join(" ")}
       >
-        <div className="font-display text-4xl tabular-nums text-text-primary">
+        <div className="font-mono text-5xl font-medium tabular-nums tracking-tight text-text-primary">
           {timer ? formatDuration(remaining) : "0:00"}
         </div>
-        <p className="mt-2 text-xs text-text-secondary">
+        <p className="mt-3 text-xs tracking-wide text-text-tertiary">
           {timer
             ? timer.provisional
               ? `${timer.state} · provisional offline`
@@ -54,13 +59,13 @@ export function TimerPanel() {
       </div>
 
       {conflict && (
-        <p className="mt-3 text-sm text-warning">
+        <p className="mt-4 text-sm leading-relaxed text-warning">
           Another timer is already active. Pause or cancel it first.
         </p>
       )}
 
-      <div className="mt-6 flex flex-col gap-2">
-        {!timer || timer.state === "completed" || timer.state === "cancelled" ? (
+      <div className="mt-auto flex flex-col gap-3 pt-8">
+        {idle ? (
           <>
             <label className="text-xs text-text-secondary">
               Minutes
@@ -70,12 +75,12 @@ export function TimerPanel() {
                 max={180}
                 value={minutes}
                 onChange={(e) => setMinutes(Number(e.target.value))}
-                className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+                className="field mt-1.5"
               />
             </label>
             <button
               type="button"
-              className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-background hover:bg-accent-strong"
+              className="btn btn-primary w-full"
               onClick={async () => {
                 const res = await startLocalTimer({ durationMs: minutes * 60_000 });
                 setConflict(Boolean(res.conflict));
@@ -89,7 +94,7 @@ export function TimerPanel() {
             {timer.state === "running" ? (
               <button
                 type="button"
-                className="flex-1 rounded-md border border-border px-3 py-2 text-sm hover:bg-surface-elevated"
+                className="btn btn-ghost flex-1"
                 onClick={() => void pauseActiveTimer()}
               >
                 Pause
@@ -97,7 +102,7 @@ export function TimerPanel() {
             ) : (
               <button
                 type="button"
-                className="flex-1 rounded-md bg-accent px-3 py-2 text-sm font-medium text-background"
+                className="btn btn-primary flex-1"
                 onClick={() => void resumeActiveTimer()}
               >
                 Resume
@@ -105,7 +110,7 @@ export function TimerPanel() {
             )}
             <button
               type="button"
-              className="rounded-md border border-danger/40 px-3 py-2 text-sm text-danger"
+              className="btn btn-danger"
               onClick={() => void cancelActiveTimer()}
             >
               Cancel
