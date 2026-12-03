@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-03 10:07 AM (America/Chicago)  
 **Branch:** `cursor/linux-deb-packaging-ec0b`  
-**PR:** (opening)
+**PR:** https://github.com/Shadow8928/t/pull/3
 
 ## Releases
 
