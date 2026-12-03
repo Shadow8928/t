@@ -6,11 +6,16 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:web": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
+    "tauri:deb": "tauri build --bundles deb",
     "lint": "node -e \"console.log('desktop: ok')\""
   },
   "dependencies": {
@@ -27,6 +32,7 @@
   "devDependencies": {
     "@playwright/test": "^1.51.0",
     "@tailwindcss/vite": "^4.0.14",
+    "@tauri-apps/cli": "^2.5.0",
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
     "@vitejs/plugin-react": "^4.3.4",

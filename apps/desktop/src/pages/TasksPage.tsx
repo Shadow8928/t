@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import type { Priority } from "@system/domain";
+import { PageHeader } from "../components/PageHeader";
 import { db } from "../lib/db";
 import { createTask, softDeleteTask, updateTaskStatus } from "../lib/tasks";
 import { startLocalTimer } from "../lib/timers";
@@ -23,20 +24,19 @@ export function TasksPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <h1 className="font-display text-3xl font-semibold">Tasks</h1>
-      <p className="mt-1 text-text-secondary">Capture work. Sync when online.</p>
+    <div className="mx-auto max-w-2xl">
+      <PageHeader title="Tasks" description="Capture work. Sync when online." />
 
-      <form onSubmit={onCreate} className="mt-6 flex flex-wrap gap-2">
+      <form onSubmit={onCreate} className="flex flex-wrap gap-2">
         <input
-          className="min-w-[220px] flex-1 rounded-md border border-border bg-surface px-3 py-2"
+          className="field min-w-[220px] flex-1"
           placeholder="New task"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           required
         />
         <select
-          className="rounded-md border border-border bg-surface px-3 py-2"
+          className="field w-auto"
           value={priority}
           onChange={(e) => setPriority(e.target.value as Priority)}
         >
@@ -44,21 +44,18 @@ export function TasksPage() {
           <option value="normal">Normal</option>
           <option value="high">High</option>
         </select>
-        <button type="submit" className="rounded-md bg-accent px-4 py-2 font-medium text-background">
+        <button type="submit" className="btn btn-primary">
           Add
         </button>
       </form>
       {error && <p className="mt-2 text-sm text-danger">{error}</p>}
 
-      <ul className="mt-8 space-y-2">
+      <ul className="mt-8">
         {tasks.map((t) => (
-          <li
-            key={t.id}
-            className="flex flex-wrap items-center gap-3 border-b border-border py-3"
-          >
+          <li key={t.id} className="list-row flex-wrap">
             <button
               type="button"
-              className="text-accent"
+              className="text-accent transition-colors hover:text-accent-strong"
               title="Complete"
               onClick={() => void updateTaskStatus(t.id, t.status === "completed" ? "pending" : "completed")}
             >
@@ -68,7 +65,7 @@ export function TasksPage() {
               <div className={t.status === "completed" ? "text-text-secondary line-through" : ""}>
                 {t.title}
               </div>
-              <div className="text-xs text-text-secondary">
+              <div className="mt-0.5 text-xs text-text-tertiary">
                 {t.priority} · {t.status}
                 {t.fixedTime ? " · fixed" : " · flexible"}
               </div>
@@ -76,7 +73,7 @@ export function TasksPage() {
             {t.durationMinutes && t.status !== "completed" && (
               <button
                 type="button"
-                className="text-xs text-accent"
+                className="text-xs text-accent transition-colors hover:text-accent-strong"
                 onClick={() =>
                   void startLocalTimer({
                     durationMs: t.durationMinutes! * 60_000,
@@ -89,13 +86,16 @@ export function TasksPage() {
             )}
             <button
               type="button"
-              className="text-xs text-danger"
+              className="text-xs text-danger transition-opacity hover:opacity-80"
               onClick={() => void softDeleteTask(t.id)}
             >
               Delete
             </button>
           </li>
         ))}
+        {!tasks.length && (
+          <li className="py-6 text-text-secondary">No tasks yet. Add one above.</li>
+        )}
       </ul>
     </div>
   );

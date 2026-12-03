@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "pnpm --filter @system/desktop dev",
     "build": "pnpm -r --filter=./packages/* build && pnpm --filter @system/desktop build",
+    "build:deb": "pnpm -r --filter=./packages/* build && pnpm --filter @system/desktop tauri:deb",
     "test": "pnpm -r --filter=./packages/* test && pnpm --filter @system/desktop test",
     "test:domain": "pnpm --filter @system/domain test",
     "test:e2e": "pnpm --filter @system/desktop test:e2e",

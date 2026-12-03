@@ -1,8 +1,8 @@
 # System — Project Status
 
-**Updated:** 2026-12-02 10:55 PM (America/Chicago)  
-**Branch:** `cursor/system-monorepo-foundation-3af4`  
-**PR:** https://github.com/Shadow8928/t/pull/1  
+**Updated:** 2026-12-03 10:07 AM (America/Chicago)  
+**Branch:** `cursor/linux-deb-packaging-ec0b`  
+**PR:** https://github.com/Shadow8928/t/pull/3
 
 ## Releases
 
@@ -10,35 +10,32 @@
 |-------|--------|
 | SYS-2 Linux PWA | **Installable** — production build + SW + manifest + official logo icons; docs in `docs/LINUX_INSTALL.md` |
 | SYS-3 iOS package | **Sources complete** — Xcode project, AppIcon/LaunchLogo, Secrets.xcconfig, sync service; IPA needs macOS (`docs/IOS_BUILD.md`) |
-| Shared Supabase | **Code/config ready** — same URL+anon for both clients; hosted project must be created by user (no Docker / no token on this VM) |
+| Shared Supabase | **Code/config ready** — same URL+anon for both clients; hosted project must be created by user |
+| SYS-6 UI polish | **Done on branch** — see PR #2 / polish screenshots in store `media/ui-polish/` |
+| SYS-7 Linux `.deb` | **Built on this VM** — Tauri 2 → `apps/desktop/src-tauri/target/release/bundle/deb/System_0.1.0_amd64.deb`; docs `docs/LINUX_DEB.md` |
 
 ## Logo
 
 Official source preserved: `assets/branding/original-logo/system-logo.png`
 
-## Offline vs Supabase
+## Linux `.deb` install
 
-| | Offline / demo | With hosted Supabase |
-|--|----------------|----------------------|
-| Desktop | Dexie + queue; installable PWA | Auth, devices, push/pull, Realtime, timer RPCs |
-| iOS | SwiftData local demo | Keychain auth + SyncService REST to same project |
+```bash
+pnpm build:deb
+# or ./scripts/build-deb.sh
+sudo dpkg -i apps/desktop/src-tauri/target/release/bundle/deb/System_0.1.0_amd64.deb
+```
 
-## Values the user must paste (do not invent)
+Requires: Rust stable (≥1.92 for current Tauri), `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `patchelf`, etc. (see `docs/LINUX_DEB.md`).
 
-From Supabase Dashboard → Project Settings → API:
-
-1. **Project URL** → `VITE_SUPABASE_URL` in `.env` **and** `SUPABASE_URL` in `apps/ios/Config/Secrets.xcconfig`
-2. **anon public** key → `VITE_SUPABASE_ANON_KEY` **and** `SUPABASE_ANON_KEY`
-3. Never put **service_role** in clients
-
-Then: `npx supabase link` + `./scripts/supabase-push.sh` (or run SQL migrations in the dashboard).
+Privacy: no analytics / telemetry / third-party trackers. Startup **Apps** grid is local-only modules.
 
 ## Tests (this VM)
 
 - Domain Vitest 20 passed  
-- Desktop Vitest 1 + Playwright smoke 1 passed  
-- `pnpm build` + `./scripts/verify-pwa.sh` passed  
-- Preview smoke screenshots in store `media/linux-pwa-*.png`
+- Desktop Vitest 2 + Playwright smoke 1 passed  
+- `pnpm build` + Tauri `tauri:deb` produced `System_0.1.0_amd64.deb` (~2.0 MiB)  
+- Screenshots: store `media/linux-deb/`
 
 ## Blockers
 
