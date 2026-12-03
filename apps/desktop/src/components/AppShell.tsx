@@ -4,7 +4,8 @@ import { TimerPanel } from "./TimerPanel";
 import { OfflineBadge } from "./OfflineBadge";
 
 const nav = [
-  { to: "/", label: "Dashboard", end: true },
+  { to: "/", label: "Apps", end: true },
+  { to: "/today", label: "Today" },
   { to: "/tasks", label: "Tasks" },
   { to: "/schedule", label: "Schedule" },
   { to: "/routines", label: "Routines" },

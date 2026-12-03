@@ -37,6 +37,15 @@ pnpm build && pnpm --filter @system/desktop preview
 # Open http://127.0.0.1:4173 — install from Chromium (docs/LINUX_INSTALL.md)
 ```
 
+### Linux install (`.deb` via Tauri)
+
+```bash
+pnpm build:deb
+# Artifact: apps/desktop/src-tauri/target/release/bundle/deb/System_0.1.0_amd64.deb
+sudo dpkg -i apps/desktop/src-tauri/target/release/bundle/deb/System_0.1.0_amd64.deb
+# docs/LINUX_DEB.md — privacy-first; no analytics/telemetry
+```
+
 ### iOS (macOS)
 
 ```bash

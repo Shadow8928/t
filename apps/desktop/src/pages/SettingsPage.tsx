@@ -141,6 +141,15 @@ export function SettingsPage() {
       </section>
 
       <section className="mt-10 space-y-3 text-sm">
+        <h2 className="section-label">Privacy</h2>
+        <p className="leading-relaxed text-text-secondary">
+          System ships with <span className="text-text-primary">no analytics, no telemetry, and no
+          third-party trackers</span>. Local modules (Notes, Files, Terminal, Calculator) stay on this
+          device. Optional Supabase sync uses only the project URL + anon key you paste.
+        </p>
+      </section>
+
+      <section className="mt-10 space-y-3 text-sm">
         <h2 className="section-label">Branding</h2>
         <BrandMark size={48} withWordmark />
         <p className="leading-relaxed text-text-secondary">
