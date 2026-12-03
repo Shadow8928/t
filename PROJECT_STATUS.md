@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-02 11:00 PM (America/Chicago)  
 **Branch:** `cursor/ui-visual-polish-ec0b`  
-**PR:** (opening)
+**PR:** https://github.com/Shadow8928/t/pull/2
 
 ## Releases
 
