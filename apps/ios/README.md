@@ -1,6 +1,6 @@
 # System — iOS
 
-Native SwiftUI + SwiftData client. **Binary builds require macOS and Xcode** — this Linux environment provides sources and XCTest targets only. See **`docs/IOS_BUILD.md`** for signing, simulator, and device steps.
+Native SwiftUI + SwiftData client. **Binary / IPA builds require macOS and Xcode** — Linux provides sources, export templates, and CI wiring only. See **`docs/IOS_BUILD.md`**.
 
 ## Open in Xcode (macOS)
 
@@ -11,9 +11,18 @@ open System.xcodeproj
 ```
 
 1. Select the **System** scheme (bundle id placeholder: `app.system.ios`).
-2. Signing & Capabilities → choose your Team.
+2. Signing & Capabilities → choose your Team (`CODE_SIGN_STYLE = Automatic`).
 3. Run on Simulator or device.
 4. Run **SystemTests** for unit tests.
+
+## IPA (macOS only)
+
+```bash
+# From repo root — installable output: artifacts/ios/System.ipa
+DEVELOPMENT_TEAM=YOUR10CHARID ./scripts/build-ios-ipa.sh ad-hoc
+```
+
+CI: `.github/workflows/ios-ipa.yml` (`workflow_dispatch`) when Apple signing secrets exist.
 
 ## Structure
 
@@ -21,7 +30,8 @@ open System.xcodeproj
 System/                 App sources + Assets.xcassets (official logo)
 SystemTests/            XCTest
 Config/                 Debug/Release.xcconfig + Secrets.xcconfig.example
-System.xcodeproj/       Xcode project
+ExportOptions/          Development / Ad Hoc / App Store plists
+System.xcodeproj/       Xcode project + shared System scheme
 ```
 
 ## Auth & sync
