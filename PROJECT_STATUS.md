@@ -2,6 +2,7 @@
 
 **Updated:** 2026-12-07 2:30 PM (America/Chicago)  
 **Branch:** `cursor/ios-ipa-packaging-1b4b`  
+**PR:** https://github.com/Shadow8928/t/pull/4  
 **Track:** SYS-8 Installable System iOS IPA
 
 ## Releases
