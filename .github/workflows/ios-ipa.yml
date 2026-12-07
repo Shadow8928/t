@@ -1,0 +1,157 @@
+# Build System.ipa on macOS when Apple signing secrets are configured.
+# Manual only — does not run on push/PR.
+#
+# Required repository secrets (Settings → Secrets and variables → Actions):
+#   APPLE_TEAM_ID              10-character Apple Developer Team ID
+#   CERTIFICATES_P12           Base64-encoded .p12 signing certificate
+#   CERTIFICATES_P12_PASSWORD  Password for the .p12
+#   PROVISIONING_PROFILE       Base64-encoded .mobileprovision (Ad Hoc or App Store)
+#
+# Optional:
+#   MATCH_PASSPHRASE / App Store Connect API keys — not used by this workflow;
+#   extend if you adopt fastlane match.
+#
+# Do not invent or commit secret values. Without the secrets above, the job
+# archives only and uploads System.xcarchive.zip (not an installable IPA).
+name: iOS IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      export_method:
+        description: "Export method (ad-hoc, development, app-store, archive-only)"
+        required: true
+        default: ad-hoc
+        type: choice
+        options:
+          - ad-hoc
+          - development
+          - app-store
+          - archive-only
+
+permissions:
+  contents: read
+
+jobs:
+  build-ipa:
+    name: Archive / export IPA
+    runs-on: macos-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          # Prefer a recent stable Xcode; adjust if the runner image changes.
+          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          xcodebuild -version
+
+      - name: Check signing secrets
+        id: secrets
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          CERTIFICATES_P12: ${{ secrets.CERTIFICATES_P12 }}
+          CERTIFICATES_P12_PASSWORD: ${{ secrets.CERTIFICATES_P12_PASSWORD }}
+          PROVISIONING_PROFILE: ${{ secrets.PROVISIONING_PROFILE }}
+        run: |
+          missing=0
+          for name in APPLE_TEAM_ID CERTIFICATES_P12 CERTIFICATES_P12_PASSWORD PROVISIONING_PROFILE; do
+            if [ -z "${!name}" ]; then
+              echo "::warning::Secret $name is not set"
+              missing=1
+            fi
+          done
+          if [ "$missing" -eq 0 ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+            echo "Apple signing secrets are present."
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Signing secrets missing — will produce archive zip only (not an installable IPA)."
+          fi
+
+      - name: Install certificate and provisioning profile
+        if: steps.secrets.outputs.available == 'true'
+        env:
+          CERTIFICATES_P12: ${{ secrets.CERTIFICATES_P12 }}
+          CERTIFICATES_P12_PASSWORD: ${{ secrets.CERTIFICATES_P12_PASSWORD }}
+          PROVISIONING_PROFILE: ${{ secrets.PROVISIONING_PROFILE }}
+        run: |
+          set -euo pipefail
+          KEYCHAIN_PATH="$RUNNER_TEMP/system-signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(openssl rand -base64 32)"
+
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+
+          CERT_PATH="$RUNNER_TEMP/certificate.p12"
+          echo "$CERTIFICATES_P12" | base64 --decode > "$CERT_PATH"
+          security import "$CERT_PATH" -P "$CERTIFICATES_P12_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security list-keychain -d user -s "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+
+          PROFILE_DIR="$HOME/Library/MobileDevice/Provisioning Profiles"
+          mkdir -p "$PROFILE_DIR"
+          PROFILE_PATH="$RUNNER_TEMP/profile.mobileprovision"
+          echo "$PROVISIONING_PROFILE" | base64 --decode > "$PROFILE_PATH"
+          # Profile UUID is inside the plist embedded in the provision file.
+          UUID="$(/usr/libexec/PlistBuddy -c 'Print UUID' /dev/stdin <<< "$(security cms -D -i "$PROFILE_PATH")")"
+          cp "$PROFILE_PATH" "$PROFILE_DIR/$UUID.mobileprovision"
+          echo "Installed provisioning profile $UUID"
+
+      - name: Build IPA (signed)
+        if: steps.secrets.outputs.available == 'true' && inputs.export_method != 'archive-only'
+        env:
+          DEVELOPMENT_TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          chmod +x ./scripts/build-ios-ipa.sh
+          ./scripts/build-ios-ipa.sh "${{ inputs.export_method }}"
+
+      - name: Archive only (no IPA)
+        if: steps.secrets.outputs.available != 'true' || inputs.export_method == 'archive-only'
+        env:
+          DEVELOPMENT_TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          ALLOW_UNSIGNED_ARCHIVE: ${{ steps.secrets.outputs.available == 'true' && '0' || '1' }}
+        run: |
+          chmod +x ./scripts/build-ios-ipa.sh
+          # Prefer a signed archive when a team id exists; otherwise allow unsigned.
+          if [ -z "${DEVELOPMENT_TEAM:-}" ]; then
+            export ALLOW_UNSIGNED_ARCHIVE=1
+          fi
+          ./scripts/build-ios-ipa.sh archive-only || {
+            echo "::error::Archive failed. macOS runner has Xcode but signing/project issues remain — see logs."
+            exit 1
+          }
+
+      - name: Upload IPA
+        if: hashFiles('artifacts/ios/System.ipa') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: System-ipa
+          path: artifacts/ios/System.ipa
+          if-no-files-found: error
+
+      - name: Upload archive zip (fallback / archive-only)
+        if: hashFiles('artifacts/ios/System.xcarchive.zip') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: System-xcarchive-zip
+          path: artifacts/ios/System.xcarchive.zip
+          if-no-files-found: warn
+
+      - name: Summarize
+        run: |
+          {
+            echo "## iOS build result"
+            if [ -f artifacts/ios/System.ipa ]; then
+              echo "- **Installable IPA:** \`artifacts/ios/System.ipa\` (download the **System-ipa** artifact)."
+            elif [ -f artifacts/ios/System.xcarchive.zip ]; then
+              echo "- **Archive zip only** (not installable). Add Apple signing secrets and re-run with ad-hoc/app-store."
+            else
+              echo "- No artifact produced — check job logs."
+            fi
+            echo "- Docs: \`docs/IOS_BUILD.md\`"
+            echo "- Bundle id placeholder: \`app.system.ios\`"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,7 +1,15 @@
 #include? "Secrets.xcconfig"
 
+// Bundle id placeholder — change before distributing under your Apple team.
 PRODUCT_BUNDLE_IDENTIFIER = app.system.ios
 PRODUCT_NAME = System
 IPHONEOS_DEPLOYMENT_TARGET = 17.0
+
+// Signing: Automatic + empty team lets Xcode UI / CI inject DEVELOPMENT_TEAM.
+// Set DEVELOPMENT_TEAM = YOUR10CHARID here for local CLI archives, or pass
+// DEVELOPMENT_TEAM=... to scripts/build-ios-ipa.sh / xcodebuild.
+CODE_SIGN_STYLE = Automatic
+DEVELOPMENT_TEAM =
+
 SUPABASE_URL = $(SUPABASE_URL)
 SUPABASE_ANON_KEY = $(SUPABASE_ANON_KEY)

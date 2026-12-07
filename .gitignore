@@ -43,8 +43,14 @@ pnpm-debug.log*
 apps/ios/**/DerivedData/
 apps/ios/**/*.xcuserstate
 apps/ios/**/xcuserdata/
+apps/ios/build/
 *.ipa
 *.dSYM.zip
+*.xcarchive
+
+# iOS IPA / archive outputs (keep artifacts/ios/README.md)
+artifacts/ios/*
+!artifacts/ios/README.md
 
 # Misc
 .cache/
