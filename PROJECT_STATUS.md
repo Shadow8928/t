@@ -2,6 +2,7 @@
 
 **Updated:** 2026-12-10 11:05 AM (America/Chicago)  
 **Branch:** `cursor/logo-outline-supabase-env-0e24`  
+**PR:** open via https://github.com/Shadow8928/t/compare/main...cursor/logo-outline-supabase-env-0e24 (ManagePullRequest hit GitHub 500 during create)  
 
 ## Releases
 
