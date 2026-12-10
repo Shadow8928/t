@@ -21,7 +21,9 @@ Personal productivity operating system — offline-first desktop PWA + native iO
 ## Quick start
 
 ```bash
-cp .env.example .env
+./scripts/setup-supabase-env.sh
+# paste Project URL + anon key into .env, then:
+# ./scripts/sync-ios-secrets-from-env.sh && ./scripts/validate-env.sh
 # Optional: paste shared Supabase Project URL + anon key (docs/DEPLOYMENT.md)
 pnpm install
 pnpm --filter @system/domain test

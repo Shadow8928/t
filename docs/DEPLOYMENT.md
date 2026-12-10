@@ -42,13 +42,13 @@ Validate SQL is present without a live DB:
 - Site URL: your PWA origin (e.g. `https://system.example.com` or `http://127.0.0.1:4173` for local preview)
 - Redirect URLs: same origin + `/settings` if using password recovery
 
-### Wire the Linux desktop PWA
+### Wire the Linux desktop PWA + iOS secrets
 
 ```bash
-cp .env.example .env
-# Edit:
-#   VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
-#   VITE_SUPABASE_ANON_KEY=eyJhbGciOi...   # anon only
+./scripts/setup-supabase-env.sh
+# Edit .env with Project URL + anon public key (Dashboard → Project Settings → API)
+./scripts/sync-ios-secrets-from-env.sh   # mirrors the same keys into Secrets.xcconfig
+./scripts/validate-env.sh
 pnpm install
 pnpm build
 pnpm --filter @system/desktop preview   # http://127.0.0.1:4173
@@ -58,9 +58,11 @@ Install as an app: see `docs/LINUX_INSTALL.md`.
 
 ### Wire iOS (same keys)
 
+If you already ran `sync-ios-secrets-from-env.sh`, `Secrets.xcconfig` is ready. Otherwise:
+
 ```bash
 cp apps/ios/Config/Secrets.xcconfig.example apps/ios/Config/Secrets.xcconfig
-# Paste the SAME URL + anon key
+# Paste the SAME URL + anon key as .env
 open apps/ios/System.xcodeproj
 ```
 

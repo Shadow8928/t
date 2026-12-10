@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Official System logo (black mark on transparent).
-/// Shown on a light chip so the mark stays visible on the dark UI.
+/// Rendered flush — no light chip, border, or padded frame.
+/// Template + textPrimary adapts the black mark for the dark UI without changing the PNG.
 struct BrandMarkView: View {
     var size: CGFloat = 48
     var showWordmark: Bool = true
@@ -9,12 +10,11 @@ struct BrandMarkView: View {
     var body: some View {
         HStack(spacing: 12) {
             Image("LaunchLogo")
+                .renderingMode(.template)
                 .resizable()
                 .scaledToFit()
-                .padding(size * 0.12)
                 .frame(width: size, height: size)
-                .background(Color(red: 240 / 255, green: 243 / 255, blue: 240 / 255))
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .foregroundStyle(SystemTheme.textPrimary)
             if showWordmark {
                 Text(SystemTheme.wordmark)
                     .font(.title.bold())
