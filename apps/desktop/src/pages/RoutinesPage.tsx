@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { orderedSteps, totalRoutineMinutes, validateRoutine, type RoutineKind } from "@system/domain";
+import { PageHeader } from "../components/PageHeader";
 import { db, newId, type LocalRoutine } from "../lib/db";
 import { enqueueOp } from "../lib/sync";
 import { startLocalTimer } from "../lib/timers";
@@ -44,20 +45,22 @@ export function RoutinesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <h1 className="font-display text-3xl font-semibold">Routines</h1>
-      <p className="mt-1 text-text-secondary">Morning, night, or custom — same global timer.</p>
+    <div className="mx-auto max-w-2xl">
+      <PageHeader
+        title="Routines"
+        description="Morning, night, or custom — same global timer."
+      />
 
-      <form onSubmit={onCreate} className="mt-6 grid gap-2 sm:grid-cols-2">
+      <form onSubmit={onCreate} className="grid gap-2 sm:grid-cols-2">
         <input
-          className="rounded-md border border-border bg-surface px-3 py-2"
+          className="field"
           placeholder="Routine name"
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
         />
         <select
-          className="rounded-md border border-border bg-surface px-3 py-2"
+          className="field"
           value={kind}
           onChange={(e) => setKind(e.target.value as RoutineKind)}
         >
@@ -66,7 +69,7 @@ export function RoutinesPage() {
           <option value="custom">Custom</option>
         </select>
         <input
-          className="rounded-md border border-border bg-surface px-3 py-2"
+          className="field"
           placeholder="First step"
           value={stepTitle}
           onChange={(e) => setStepTitle(e.target.value)}
@@ -74,32 +77,32 @@ export function RoutinesPage() {
         <input
           type="number"
           min={1}
-          className="rounded-md border border-border bg-surface px-3 py-2"
+          className="field"
           value={stepMins}
           onChange={(e) => setStepMins(Number(e.target.value))}
         />
-        <button type="submit" className="rounded-md bg-accent px-4 py-2 font-medium text-background sm:col-span-2">
+        <button type="submit" className="btn btn-primary sm:col-span-2">
           Create routine
         </button>
       </form>
       {error && <p className="mt-2 text-sm text-danger">{error}</p>}
 
-      <ul className="mt-8 space-y-4">
+      <ul className="mt-10 space-y-6">
         {routines.map((r) => {
           const steps = orderedSteps(r.steps);
           return (
-            <li key={r.id} className="border-b border-border pb-4">
-              <div className="flex items-center justify-between">
+            <li key={r.id} className="border-b border-border-subtle pb-6 last:border-0">
+              <div className="flex items-center justify-between gap-3">
                 <div>
-                  <div className="font-medium">{r.name}</div>
-                  <div className="text-xs text-text-secondary">
+                  <div className="font-medium tracking-tight">{r.name}</div>
+                  <div className="mt-0.5 text-xs text-text-tertiary">
                     {r.kind} · {totalRoutineMinutes(steps)} min
                   </div>
                 </div>
                 {steps[0] && (
                   <button
                     type="button"
-                    className="text-sm text-accent"
+                    className="text-sm text-accent transition-colors hover:text-accent-strong"
                     onClick={() =>
                       void startLocalTimer({
                         durationMs: steps[0]!.durationMinutes * 60_000,
@@ -111,7 +114,7 @@ export function RoutinesPage() {
                   </button>
                 )}
               </div>
-              <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-text-secondary">
+              <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm text-text-secondary">
                 {steps.map((s) => (
                   <li key={s.id}>
                     {s.title} ({s.durationMinutes}m)
@@ -121,6 +124,9 @@ export function RoutinesPage() {
             </li>
           );
         })}
+        {!routines.length && (
+          <li className="text-text-secondary">No routines yet.</li>
+        )}
       </ul>
     </div>
   );

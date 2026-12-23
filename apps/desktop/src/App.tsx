@@ -16,15 +16,15 @@ function Protected({ children }: { children: React.ReactNode }) {
   const { ready, session, localMode } = useAuth();
   if (!ready) {
     return (
-      <div className="grid h-full place-items-center gap-3">
+      <div className="grid h-full place-items-center gap-4 animate-soft-in">
         <img
           src="/branding/system-logo.png"
           alt="System"
           width={72}
           height={72}
-          className="rounded-md bg-[#f0f3f0] p-2 object-contain"
+          className="rounded-md bg-logo-chip p-2 object-contain"
         />
-        <div className="text-text-secondary">Loading System…</div>
+        <div className="text-sm tracking-wide text-text-secondary">Loading System…</div>
       </div>
     );
   }
