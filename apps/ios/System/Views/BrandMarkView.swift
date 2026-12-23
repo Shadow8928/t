@@ -6,9 +6,10 @@ import SwiftUI
 struct BrandMarkView: View {
     var size: CGFloat = 48
     var showWordmark: Bool = true
+    var hero: Bool = false
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 14) {
             Image("LaunchLogo")
                 .renderingMode(.template)
                 .resizable()
@@ -17,7 +18,7 @@ struct BrandMarkView: View {
                 .foregroundStyle(SystemTheme.textPrimary)
             if showWordmark {
                 Text(SystemTheme.wordmark)
-                    .font(.title.bold())
+                    .font(hero ? .largeTitle.bold() : .title.bold())
                     .foregroundStyle(SystemTheme.accent)
             }
         }

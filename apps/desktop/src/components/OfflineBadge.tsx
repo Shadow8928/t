@@ -23,17 +23,20 @@ export function OfflineBadge() {
       <div className="flex items-center gap-2">
         <span
           className={[
-            "inline-block h-2 w-2 rounded-full",
+            "inline-block h-1.5 w-1.5 rounded-full",
             online ? "bg-accent" : "bg-warning",
           ].join(" ")}
+          aria-hidden
         />
-        {online ? "Online" : "Offline"}
-        {pending > 0 ? ` · ${pending} queued` : ""}
+        <span>
+          {online ? "Online" : "Offline"}
+          {pending > 0 ? ` · ${pending} queued` : ""}
+        </span>
       </div>
       {pending > 0 && online && (
         <button
           type="button"
-          className="text-accent hover:text-accent-strong"
+          className="text-accent transition-colors hover:text-accent-strong"
           onClick={() => void flushPendingOps()}
         >
           Sync now

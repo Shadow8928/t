@@ -7,22 +7,24 @@ struct AuthView: View {
     @State private var isRegister = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            BrandMarkView(size: 64, showWordmark: true)
-            Text("Your day. Under control.")
+        VStack(alignment: .leading, spacing: SystemTheme.Space.md) {
+            BrandMarkView(size: 72, showWordmark: true, hero: true)
+            Text(SystemTheme.tagline)
+                .font(.body)
                 .foregroundStyle(SystemTheme.textSecondary)
+                .padding(.bottom, SystemTheme.Space.sm)
 
             TextField("Email", text: $email)
                 .textInputAutocapitalization(.never)
                 .keyboardType(.emailAddress)
-                .padding(12)
+                .padding(SystemTheme.Space.md)
                 .background(SystemTheme.surface)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .clipShape(RoundedRectangle(cornerRadius: SystemTheme.Space.corner))
 
             SecureField("Password", text: $password)
-                .padding(12)
+                .padding(SystemTheme.Space.md)
                 .background(SystemTheme.surface)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .clipShape(RoundedRectangle(cornerRadius: SystemTheme.Space.corner))
 
             if let err = auth.errorMessage {
                 Text(err).foregroundStyle(SystemTheme.danger).font(.footnote)
@@ -38,23 +40,25 @@ struct AuthView: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .padding(12)
+            .padding(SystemTheme.Space.md)
             .background(SystemTheme.accent)
             .foregroundStyle(SystemTheme.background)
-            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .clipShape(RoundedRectangle(cornerRadius: SystemTheme.Space.corner))
 
             Button(isRegister ? "Have an account? Sign in" : "Need an account? Register") {
                 isRegister.toggle()
             }
-            .foregroundStyle(SystemTheme.textSecondary)
+            .foregroundStyle(SystemTheme.textTertiary)
+
+            Spacer(minLength: SystemTheme.Space.lg)
 
             Button("Continue offline (local demo)") {
                 auth.enterLocalDemo()
             }
             .foregroundStyle(SystemTheme.accent)
         }
-        .padding(24)
+        .padding(SystemTheme.Space.lg)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .background(SystemTheme.background)
+        .background(SystemTheme.background.ignoresSafeArea())
     }
 }

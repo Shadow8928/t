@@ -1,8 +1,8 @@
 # System — Project Status
 
-**Updated:** 2026-12-10 11:05 AM (America/Chicago)  
-**Branch:** `cursor/logo-outline-supabase-env-0e24`  
-**PR:** open via https://github.com/Shadow8928/t/compare/main...cursor/logo-outline-supabase-env-0e24 (ManagePullRequest hit GitHub 500 during create)  
+**Updated:** 2026-12-23 2:10 AM (America/Chicago)  
+**Branch:** `main` (after logo flush + Tauri `.deb`)  
+**PRs:** [#2](https://github.com/Shadow8928/t/pull/2) polish, [#3](https://github.com/Shadow8928/t/pull/3) Linux `.deb`, [#5](https://github.com/Shadow8928/t/pull/5) logo flush + Supabase env
 
 ## Releases
 
@@ -10,19 +10,34 @@
 |-------|--------|
 | SYS-2 Linux PWA | **Installable** — production build + SW + manifest + official logo icons; docs in `docs/LINUX_INSTALL.md` |
 | SYS-3 iOS package | **Sources complete** — Xcode project, AppIcon/LaunchLogo, Secrets.xcconfig, sync service; IPA needs macOS (`docs/IOS_BUILD.md`) |
-| Shared Supabase | **Scaffold ready** — `./scripts/setup-supabase-env.sh` + `validate-env` + `sync-ios-secrets-from-env`; hosted project keys must be pasted by user (no Docker / no token on this VM) |
-| Logo UI | **Flush mark** — removed light chip/padding around BrandMark (desktop + iOS); PNG unchanged; dark UI uses invert/template |
+| Shared Supabase | **Scaffold ready** — `./scripts/setup-supabase-env.sh` + `validate-env` + `sync-ios-secrets-from-env`; hosted project keys must be pasted by user |
+| SYS-6 UI polish | **Merged** — PR #2 |
+| SYS-7 Linux `.deb` | **Merged** — Tauri 2 packaging; docs `docs/LINUX_DEB.md` |
+| Logo UI | **Flush mark** — no light chip/padding around BrandMark (desktop + iOS); PNG unchanged; dark UI uses invert/template |
+| Package | **0.1.1** — logo flush + `.deb` rebuild |
 
 ## Logo
 
 Official source preserved: `assets/branding/original-logo/system-logo.png`  
 In-app BrandMark sits flush (no white/light outline chip). Packaging icons may still use a light opaque canvas for OS home-screen visibility.
 
+## Linux `.deb` install
+
+```bash
+pnpm build:deb
+# or ./scripts/build-deb.sh
+sudo dpkg -i apps/desktop/src-tauri/target/release/bundle/deb/System_0.1.1_amd64.deb
+```
+
+Requires: Rust stable (≥1.92 for current Tauri), `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `patchelf`, etc. (see `docs/LINUX_DEB.md`).
+
+Privacy: no analytics / telemetry / third-party trackers. Startup **Apps** grid is local-only modules.
+
 ## Offline vs Supabase
 
 | | Offline / demo | With hosted Supabase |
 |--|----------------|----------------------|
-| Desktop | Dexie + queue; installable PWA | Auth, devices, push/pull, Realtime, timer RPCs |
+| Desktop | Dexie + queue; installable PWA / `.deb` | Auth, devices, push/pull, Realtime, timer RPCs |
 | iOS | SwiftData local demo | Keychain auth + SyncService REST to same project |
 
 ## Values the user must paste (do not invent)
@@ -33,8 +48,6 @@ From Supabase Dashboard → Project Settings → API:
 2. **anon public** key → `VITE_SUPABASE_ANON_KEY` **and** `SUPABASE_ANON_KEY`
 3. Never put **service_role** in clients
 
-Helper path:
-
 ```bash
 ./scripts/setup-supabase-env.sh
 # paste into .env
@@ -43,12 +56,6 @@ Helper path:
 npx supabase login && npx supabase link --project-ref YOUR_REF
 ./scripts/supabase-push.sh
 ```
-
-## Tests (this VM)
-
-- Domain / desktop unit + Playwright smoke as available after install
-- `./scripts/validate-sql.sh` passed
-- `./scripts/validate-env.sh` correctly fails on placeholders until Vinay pastes keys
 
 ## Blockers
 
