@@ -8,9 +8,10 @@ type BrandMarkProps = {
 };
 
 /**
- * Official System logo (black mark on transparent).
- * Rendered flush — no light chip, border, or padded frame.
- * `invert` adapts the black mark for the dark UI without changing the PNG.
+ * Official System logo geometry on the dark UI.
+ * Uses the on-dark display derivative (jester/stars from the official PNG holes)
+ * so the mark sits on charcoal with no white tile, chip, or invert.
+ * Source file assets/branding/original-logo/system-logo.png is unchanged.
  */
 export function BrandMark({
   size = 40,
@@ -21,11 +22,11 @@ export function BrandMark({
   return (
     <div className={`flex items-center gap-3.5 ${className}`.trim()}>
       <img
-        src="/branding/system-logo.png"
+        src="/branding/system-logo-on-dark.png"
         alt="System"
         width={size}
         height={size}
-        className="shrink-0 object-contain invert"
+        className="shrink-0 object-contain"
         style={{ width: size, height: size }}
         draggable={false}
       />

@@ -1,7 +1,7 @@
 # System — Project Status
 
-**Updated:** 2026-12-23 2:10 AM (America/Chicago)  
-**Branch:** `main` (after logo flush + Tauri `.deb`)  
+**Updated:** 2026-12-23 2:20 AM (America/Chicago)  
+**Branch:** `cursor/logo-no-white-square-0e24`  
 **PRs:** [#2](https://github.com/Shadow8928/t/pull/2) polish, [#3](https://github.com/Shadow8928/t/pull/3) Linux `.deb`, [#5](https://github.com/Shadow8928/t/pull/5) logo flush + Supabase env
 
 ## Releases
@@ -13,20 +13,20 @@
 | Shared Supabase | **Scaffold ready** — `./scripts/setup-supabase-env.sh` + `validate-env` + `sync-ios-secrets-from-env`; hosted project keys must be pasted by user |
 | SYS-6 UI polish | **Merged** — PR #2 |
 | SYS-7 Linux `.deb` | **Merged** — Tauri 2 packaging; docs `docs/LINUX_DEB.md` |
-| Logo UI | **Flush mark** — no light chip/padding around BrandMark (desktop + iOS); PNG unchanged; dark UI uses invert/template |
-| Package | **0.1.1** — logo flush + `.deb` rebuild |
+| Logo UI | **No white tile** — BrandMark shows official jester/stars on charcoal; original PNG unchanged |
+| Package | **0.1.2** — dark-UI logo without white square + `.deb` rebuild |
 
 ## Logo
 
 Official source preserved: `assets/branding/original-logo/system-logo.png`  
-In-app BrandMark sits flush (no white/light outline chip). Packaging icons may still use a light opaque canvas for OS home-screen visibility.
+In-app BrandMark uses a display derivative of the official holes so the jester sits on charcoal with no white square. Packaging icons may still use a light opaque canvas for OS home-screen visibility.
 
 ## Linux `.deb` install
 
 ```bash
 pnpm build:deb
 # or ./scripts/build-deb.sh
-sudo dpkg -i apps/desktop/src-tauri/target/release/bundle/deb/System_0.1.1_amd64.deb
+sudo dpkg -i apps/desktop/src-tauri/target/release/bundle/deb/System_0.1.2_amd64.deb
 ```
 
 Requires: Rust stable (≥1.92 for current Tauri), `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `patchelf`, etc. (see `docs/LINUX_DEB.md`).

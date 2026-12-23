@@ -25,11 +25,11 @@ function Protected({ children }: { children: React.ReactNode }) {
     return (
       <div className="grid h-full place-items-center gap-4 animate-soft-in">
         <img
-          src="/branding/system-logo.png"
+          src="/branding/system-logo-on-dark.png"
           alt="System"
           width={72}
           height={72}
-          className="object-contain invert"
+          className="object-contain"
         />
         <div className="text-sm tracking-wide text-text-secondary">Loading System…</div>
       </div>
