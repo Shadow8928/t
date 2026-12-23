@@ -21,10 +21,10 @@ Personal productivity operating system — offline-first desktop PWA + native iO
 ## Quick start
 
 ```bash
-./scripts/setup-supabase-env.sh
-# paste Project URL + anon key into .env, then:
-# ./scripts/sync-ios-secrets-from-env.sh && ./scripts/validate-env.sh
-# Optional: paste shared Supabase Project URL + anon key (docs/DEPLOYMENT.md)
+# Local Docker backend:
+./scripts/start-local-supabase.sh
+# Or hosted: ./scripts/setup-supabase-env.sh then paste Project URL + anon key
+#   ./scripts/sync-ios-secrets-from-env.sh && ./scripts/validate-env.sh
 pnpm install
 pnpm --filter @system/domain test
 pnpm dev
@@ -62,9 +62,10 @@ open apps/ios/System.xcodeproj
 Desktop and iOS must use the **same** Project URL + **anon** key. Never put `service_role` in clients. See `docs/DEPLOYMENT.md`.
 
 ```bash
-./scripts/validate-env.sh   # after filling .env
+./scripts/start-local-supabase.sh   # Docker: local Auth/Postgres/Realtime
+./scripts/validate-env.sh           # after filling .env
 ./scripts/validate-sql.sh
-npx supabase link && ./scripts/supabase-push.sh   # when CLI linked
+npx supabase link && ./scripts/supabase-push.sh   # when CLI linked to hosted
 ```
 
 ## Tests

@@ -36,6 +36,15 @@ Linux agents implement Swift sources only; binary build is documented, not execu
 
 See `docs/DEPLOYMENT.md`. Desktop and iOS must use the same Project URL + anon key.
 
+Local Docker stack:
+
+```bash
+./scripts/start-local-supabase.sh
+pnpm dev
+```
+
+Vite reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from the repo-root `.env`.
+
 ## Repo rename
 
 GitHub host is currently `Shadow8928/t`. Renaming the repository to `system` is recommended.

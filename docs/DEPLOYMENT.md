@@ -86,12 +86,21 @@ Details: `docs/IOS_BUILD.md`.
 If Docker is available:
 
 ```bash
-npx supabase start
-npx supabase status   # copy API URL + anon key into .env and iOS Secrets.xcconfig
-npx supabase db reset
+./scripts/start-local-supabase.sh
+# starts the stack, applies migrations, writes gitignored .env + iOS Secrets.xcconfig
 ```
 
-This agent VM has **no Docker** and **no user Supabase access token**, so hosted credentials must be pasted by you.
+Manual equivalent:
+
+```bash
+npx supabase start
+npx supabase db reset
+npx supabase status   # copy API URL + anon key into .env and iOS Secrets.xcconfig
+```
+
+Local API is typically `http://127.0.0.1:54321`. Desktop Vite loads the repo-root `.env`.
+
+If Docker is unavailable, create a hosted project and paste **Project URL** + **anon public** key (never invent keys, never use `service_role` in clients).
 
 ---
 
