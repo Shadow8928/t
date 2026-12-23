@@ -27,7 +27,7 @@ final class SyncService: ObservableObject {
     var isConfigured: Bool { baseURL != nil && anonKey != nil && auth.accessToken() != nil }
 
     func registerDevice(context: ModelContext) async {
-        guard let base = baseURL, let key = anonKey, let token = auth.accessToken() else { return }
+        guard let base = baseURL, let key = anonKey, let token = auth.accessToken(), let userId = auth.userId() else { return }
         let deviceId = UserDefaults.standard.string(forKey: "deviceId") ?? UUID().uuidString
         UserDefaults.standard.set(deviceId, forKey: "deviceId")
         guard let url = URL(string: "\(base)/rest/v1/devices") else { return }
@@ -40,6 +40,7 @@ final class SyncService: ObservableObject {
         req.setValue("resolution=merge-duplicates,return=minimal", forHTTPHeaderField: "Prefer")
         let body: [String: Any] = [
             "id": deviceId,
+            "user_id": userId,
             "device_name": "iOS",
             "platform": "ios",
             "last_seen_at": ISO8601DateFormatter().string(from: Date()),
@@ -49,7 +50,7 @@ final class SyncService: ObservableObject {
     }
 
     func flushPending(context: ModelContext) async {
-        guard let base = baseURL, let key = anonKey, let token = auth.accessToken() else { return }
+        guard let base = baseURL, let key = anonKey, let token = auth.accessToken(), let userId = auth.userId() else { return }
         let descriptor = FetchDescriptor<PendingSyncOp>(sortBy: [SortDescriptor(\.createdAt)])
         guard let ops = try? context.fetch(descriptor) else { return }
 
@@ -69,8 +70,10 @@ final class SyncService: ObservableObject {
                     req.httpBody = try? JSONSerialization.data(withJSONObject: [
                         "deleted_at": ISO8601DateFormatter().string(from: Date()),
                     ])
-                } else if let data = op.payloadJSON.data(using: .utf8) {
-                    req.httpBody = data
+                } else if let data = op.payloadJSON.data(using: .utf8),
+                          var payload = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
+                    payload["user_id"] = userId
+                    req.httpBody = try? JSONSerialization.data(withJSONObject: payload)
                 }
                 do {
                     let (_, response) = try await URLSession.shared.data(for: req)

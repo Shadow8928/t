@@ -5,6 +5,9 @@ Native SwiftUI + SwiftData client. **Binary builds require macOS and Xcode** —
 ## Open in Xcode (macOS)
 
 ```bash
+# After desktop .env has the same project keys:
+#   ../../scripts/sync-ios-secrets-from-env.sh
+# Or copy and paste:
 cp Config/Secrets.xcconfig.example Config/Secrets.xcconfig
 # Paste the SAME Supabase Project URL + anon key as desktop .env
 open System.xcodeproj

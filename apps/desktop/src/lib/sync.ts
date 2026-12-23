@@ -19,6 +19,11 @@ export async function enqueueOp(
   });
 }
 
+async function currentUserId(): Promise<string | null> {
+  if (!supabase) return null;
+  return (await supabase.auth.getUser()).data.user?.id ?? null;
+}
+
 async function applyTaskOp(op: PendingOp): Promise<"ok" | "conflict"> {
   if (!supabase) return "conflict";
   if (op.op === "delete") {
@@ -32,7 +37,9 @@ async function applyTaskOp(op: PendingOp): Promise<"ok" | "conflict"> {
     if (!data?.length) return "conflict";
     return "ok";
   }
-  const { error } = await supabase.from("tasks").upsert(op.payload);
+  const userId = await currentUserId();
+  if (!userId) return "conflict";
+  const { error } = await supabase.from("tasks").upsert({ ...op.payload, user_id: userId });
   if (error) return "conflict";
   return "ok";
 }
@@ -49,8 +56,11 @@ async function applyRoutineOp(op: PendingOp): Promise<"ok" | "conflict"> {
   }
   const payload = op.payload as Record<string, unknown>;
   const steps = (payload.steps as Array<Record<string, unknown>> | undefined) ?? [];
+  const userId = await currentUserId();
+  if (!userId) return "conflict";
   const { error } = await supabase.from("routines").upsert({
     id: payload.id,
+    user_id: userId,
     name: payload.name,
     kind: payload.kind,
     version: payload.version,
@@ -61,7 +71,7 @@ async function applyRoutineOp(op: PendingOp): Promise<"ok" | "conflict"> {
     await supabase.from("routine_steps").upsert({
       id: step.id,
       routine_id: payload.id,
-      user_id: (await supabase.auth.getUser()).data.user?.id,
+      user_id: userId,
       title: step.title,
       duration_minutes: step.durationMinutes,
       sort_order: step.sortOrder,

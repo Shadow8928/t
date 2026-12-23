@@ -10,6 +10,7 @@ required=(
   "create unique index timer_sessions_one_active_per_user"
   "create or replace function public.start_timer"
   "enable row level security"
+  "supabase_realtime"
 )
 combined="$(cat "$migrations"/*.sql)"
 for needle in "${required[@]}"; do
