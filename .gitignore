@@ -8,6 +8,8 @@ build/
 *.tsbuildinfo
 .vite/
 .turbo/
+apps/desktop/src-tauri/target/
+*.deb
 
 # Env / secrets
 .env

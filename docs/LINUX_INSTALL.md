@@ -50,14 +50,13 @@ pnpm build
 
 Point Supabase Auth redirect URLs at your HTTPS origin (see `docs/DEPLOYMENT.md`).
 
-## Tauri (optional native shell)
+## Native `.deb` (Tauri)
 
-A full Tauri wrapper is **not required** for Linux installability. The PWA path is supported today.
+For an installable Ubuntu/Debian package (menu entry + WebKit shell):
 
-When you want a `.deb` / AppImage later:
+```bash
+pnpm build:deb
+sudo dpkg -i apps/desktop/src-tauri/target/release/bundle/deb/System_0.1.0_amd64.deb
+```
 
-1. `cd apps/desktop && pnpm dlx @tauri-apps/cli@latest init` (or add `src-tauri/` from Tauri templates).
-2. Point Tauri `devUrl` / `frontendDist` at Vite (`5173` / `dist`).
-3. Reuse the same official logo as the window/tray icon.
-
-See `apps/desktop/TAURI.md` for the reserved layout notes.
+Full steps, privacy notes, and uninstall: **`docs/LINUX_DEB.md`**. Layout notes: `apps/desktop/TAURI.md`.
