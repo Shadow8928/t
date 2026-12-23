@@ -31,7 +31,7 @@ pnpm build:deb
 After a successful build:
 
 ```text
-apps/desktop/src-tauri/target/release/bundle/deb/System_0.1.1_amd64.deb
+apps/desktop/src-tauri/target/release/bundle/deb/System_0.1.2_amd64.deb
 ```
 
 (Exact filename may include architecture; look under `apps/desktop/src-tauri/target/release/bundle/deb/`.)
@@ -45,7 +45,7 @@ Helper:
 ## Install
 
 ```bash
-sudo dpkg -i apps/desktop/src-tauri/target/release/bundle/deb/System_0.1.1_amd64.deb
+sudo dpkg -i apps/desktop/src-tauri/target/release/bundle/deb/System_0.1.2_amd64.deb
 # If dependencies are missing:
 sudo apt-get install -f
 ```

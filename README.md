@@ -43,8 +43,8 @@ pnpm build && pnpm --filter @system/desktop preview
 
 ```bash
 pnpm build:deb
-# Artifact: apps/desktop/src-tauri/target/release/bundle/deb/System_0.1.1_amd64.deb
-sudo dpkg -i apps/desktop/src-tauri/target/release/bundle/deb/System_0.1.1_amd64.deb
+# Artifact: apps/desktop/src-tauri/target/release/bundle/deb/System_0.1.2_amd64.deb
+sudo dpkg -i apps/desktop/src-tauri/target/release/bundle/deb/System_0.1.2_amd64.deb
 # docs/LINUX_DEB.md — privacy-first; no analytics/telemetry
 ```
 
