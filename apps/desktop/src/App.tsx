@@ -29,7 +29,7 @@ function Protected({ children }: { children: React.ReactNode }) {
           alt="System"
           width={72}
           height={72}
-          className="rounded-md bg-logo-chip p-2 object-contain"
+          className="object-contain invert"
         />
         <div className="text-sm tracking-wide text-text-secondary">Loading System…</div>
       </div>

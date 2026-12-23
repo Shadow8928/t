@@ -56,7 +56,7 @@ For an installable Ubuntu/Debian package (menu entry + WebKit shell):
 
 ```bash
 pnpm build:deb
-sudo dpkg -i apps/desktop/src-tauri/target/release/bundle/deb/System_0.1.0_amd64.deb
+sudo dpkg -i apps/desktop/src-tauri/target/release/bundle/deb/System_0.1.1_amd64.deb
 ```
 
 Full steps, privacy notes, and uninstall: **`docs/LINUX_DEB.md`**. Layout notes: `apps/desktop/TAURI.md`.

@@ -6,7 +6,7 @@ env_file="${1:-$root/.env}"
 echo "Checking env file: $env_file"
 
 if [[ ! -f "$env_file" ]]; then
-  echo "FAIL: $env_file missing. Copy .env.example → .env and paste Supabase Project URL + anon key."
+  echo "FAIL: $env_file missing. Run ./scripts/setup-supabase-env.sh then paste Supabase Project URL + anon key."
   exit 1
 fi
 
@@ -49,7 +49,7 @@ if [[ -f "$ios_secrets" ]]; then
     echo "OK: iOS Secrets.xcconfig present and non-placeholder"
   fi
 else
-  echo "WARN: $ios_secrets missing — copy from Secrets.xcconfig.example for iOS cloud sync"
+  echo "WARN: $ios_secrets missing — run ./scripts/setup-supabase-env.sh or ./scripts/sync-ios-secrets-from-env.sh"
 fi
 
 if [[ "$fail" -ne 0 ]]; then
@@ -57,7 +57,7 @@ if [[ "$fail" -ne 0 ]]; then
   echo "Paste from Supabase Dashboard → Project Settings → API:"
   echo "  VITE_SUPABASE_URL      = Project URL"
   echo "  VITE_SUPABASE_ANON_KEY = anon public key"
-  echo "Use the same values in apps/ios/Config/Secrets.xcconfig"
+  echo "Then: ./scripts/sync-ios-secrets-from-env.sh  (same values → Secrets.xcconfig)"
   exit 1
 fi
 

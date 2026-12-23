@@ -44,7 +44,7 @@ struct SettingsView: View {
                 }
                 Section("Branding") {
                     BrandMarkView(size: 40, showWordmark: true)
-                    Text("Official logo: assets/branding/original-logo/system-logo.png (unchanged). App icons are resized derivatives only.")
+                    Text("Official logo: assets/branding/original-logo/system-logo.png (unchanged, no UI chip). App icons are resized packaging derivatives only.")
                         .font(.footnote)
                 }
                 if !status.isEmpty {

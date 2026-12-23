@@ -21,7 +21,9 @@ Personal productivity operating system — offline-first desktop PWA + native iO
 ## Quick start
 
 ```bash
-cp .env.example .env
+./scripts/setup-supabase-env.sh
+# paste Project URL + anon key into .env, then:
+# ./scripts/sync-ios-secrets-from-env.sh && ./scripts/validate-env.sh
 # Optional: paste shared Supabase Project URL + anon key (docs/DEPLOYMENT.md)
 pnpm install
 pnpm --filter @system/domain test
@@ -41,8 +43,8 @@ pnpm build && pnpm --filter @system/desktop preview
 
 ```bash
 pnpm build:deb
-# Artifact: apps/desktop/src-tauri/target/release/bundle/deb/System_0.1.0_amd64.deb
-sudo dpkg -i apps/desktop/src-tauri/target/release/bundle/deb/System_0.1.0_amd64.deb
+# Artifact: apps/desktop/src-tauri/target/release/bundle/deb/System_0.1.1_amd64.deb
+sudo dpkg -i apps/desktop/src-tauri/target/release/bundle/deb/System_0.1.1_amd64.deb
 # docs/LINUX_DEB.md — privacy-first; no analytics/telemetry
 ```
 

@@ -9,8 +9,8 @@ type BrandMarkProps = {
 
 /**
  * Official System logo (black mark on transparent).
- * Rendered on a light chip so the mark stays visible on the dark UI —
- * the PNG itself is never redesigned.
+ * Rendered flush — no light chip, border, or padded frame.
+ * `invert` adapts the black mark for the dark UI without changing the PNG.
  */
 export function BrandMark({
   size = 40,
@@ -20,19 +20,15 @@ export function BrandMark({
 }: BrandMarkProps) {
   return (
     <div className={`flex items-center gap-3.5 ${className}`.trim()}>
-      <span
-        className="inline-flex shrink-0 items-center justify-center rounded-md bg-logo-chip shadow-[0_0_0_1px_rgba(240,243,240,0.06)]"
-        style={{ width: size, height: size, padding: Math.max(4, Math.round(size * 0.12)) }}
-      >
-        <img
-          src="/branding/system-logo.png"
-          alt="System"
-          width={size}
-          height={size}
-          className="h-full w-full object-contain"
-          draggable={false}
-        />
-      </span>
+      <img
+        src="/branding/system-logo.png"
+        alt="System"
+        width={size}
+        height={size}
+        className="shrink-0 object-contain invert"
+        style={{ width: size, height: size }}
+        draggable={false}
+      />
       {withWordmark && (
         <span
           className={[

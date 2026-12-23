@@ -1,8 +1,8 @@
 # System — Project Status
 
-**Updated:** 2026-12-03 10:07 AM (America/Chicago)  
-**Branch:** `cursor/linux-deb-packaging-ec0b`  
-**PR:** https://github.com/Shadow8928/t/pull/3
+**Updated:** 2026-12-23 2:10 AM (America/Chicago)  
+**Branch:** `main` (after logo flush + Tauri `.deb`)  
+**PRs:** [#2](https://github.com/Shadow8928/t/pull/2) polish, [#3](https://github.com/Shadow8928/t/pull/3) Linux `.deb`, [#5](https://github.com/Shadow8928/t/pull/5) logo flush + Supabase env
 
 ## Releases
 
@@ -10,32 +10,52 @@
 |-------|--------|
 | SYS-2 Linux PWA | **Installable** — production build + SW + manifest + official logo icons; docs in `docs/LINUX_INSTALL.md` |
 | SYS-3 iOS package | **Sources complete** — Xcode project, AppIcon/LaunchLogo, Secrets.xcconfig, sync service; IPA needs macOS (`docs/IOS_BUILD.md`) |
-| Shared Supabase | **Code/config ready** — same URL+anon for both clients; hosted project must be created by user |
-| SYS-6 UI polish | **Done on branch** — see PR #2 / polish screenshots in store `media/ui-polish/` |
-| SYS-7 Linux `.deb` | **Built on this VM** — Tauri 2 → `apps/desktop/src-tauri/target/release/bundle/deb/System_0.1.0_amd64.deb`; docs `docs/LINUX_DEB.md` |
+| Shared Supabase | **Scaffold ready** — `./scripts/setup-supabase-env.sh` + `validate-env` + `sync-ios-secrets-from-env`; hosted project keys must be pasted by user |
+| SYS-6 UI polish | **Merged** — PR #2 |
+| SYS-7 Linux `.deb` | **Merged** — Tauri 2 packaging; docs `docs/LINUX_DEB.md` |
+| Logo UI | **Flush mark** — no light chip/padding around BrandMark (desktop + iOS); PNG unchanged; dark UI uses invert/template |
+| Package | **0.1.1** — logo flush + `.deb` rebuild |
 
 ## Logo
 
-Official source preserved: `assets/branding/original-logo/system-logo.png`
+Official source preserved: `assets/branding/original-logo/system-logo.png`  
+In-app BrandMark sits flush (no white/light outline chip). Packaging icons may still use a light opaque canvas for OS home-screen visibility.
 
 ## Linux `.deb` install
 
 ```bash
 pnpm build:deb
 # or ./scripts/build-deb.sh
-sudo dpkg -i apps/desktop/src-tauri/target/release/bundle/deb/System_0.1.0_amd64.deb
+sudo dpkg -i apps/desktop/src-tauri/target/release/bundle/deb/System_0.1.1_amd64.deb
 ```
 
 Requires: Rust stable (≥1.92 for current Tauri), `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `patchelf`, etc. (see `docs/LINUX_DEB.md`).
 
 Privacy: no analytics / telemetry / third-party trackers. Startup **Apps** grid is local-only modules.
 
-## Tests (this VM)
+## Offline vs Supabase
 
-- Domain Vitest 20 passed  
-- Desktop Vitest 2 + Playwright smoke 1 passed  
-- `pnpm build` + Tauri `tauri:deb` produced `System_0.1.0_amd64.deb` (~2.0 MiB)  
-- Screenshots: store `media/linux-deb/`
+| | Offline / demo | With hosted Supabase |
+|--|----------------|----------------------|
+| Desktop | Dexie + queue; installable PWA / `.deb` | Auth, devices, push/pull, Realtime, timer RPCs |
+| iOS | SwiftData local demo | Keychain auth + SyncService REST to same project |
+
+## Values the user must paste (do not invent)
+
+From Supabase Dashboard → Project Settings → API:
+
+1. **Project URL** → `VITE_SUPABASE_URL` in `.env` **and** `SUPABASE_URL` in `apps/ios/Config/Secrets.xcconfig`
+2. **anon public** key → `VITE_SUPABASE_ANON_KEY` **and** `SUPABASE_ANON_KEY`
+3. Never put **service_role** in clients
+
+```bash
+./scripts/setup-supabase-env.sh
+# paste into .env
+./scripts/sync-ios-secrets-from-env.sh
+./scripts/validate-env.sh
+npx supabase login && npx supabase link --project-ref YOUR_REF
+./scripts/supabase-push.sh
+```
 
 ## Blockers
 
